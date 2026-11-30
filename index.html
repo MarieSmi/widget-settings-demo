@@ -4,8 +4,8 @@
 <!-- Токены и рамка демо из ui-kit (github.com/MarieSmi/ui-kit): шапка, сцена 1600×900 и вспомогательная панель справа -->
 <link rel="stylesheet" href="vendor/ui-kit/tokens.css">
 <link rel="stylesheet" href="vendor/ui-kit/components/demo-frame/demo-frame.css">
-<link rel="stylesheet" href="vendor/ui-kit/components/toolbar/toolbar.css">
-<script src="vendor/ui-kit/components/demo-frame/demo-frame.js?v=top4"></script>
+<link rel="stylesheet" href="vendor/ui-kit/components/toolbar/toolbar.css?v=new-toolbar">
+<script src="vendor/ui-kit/components/demo-frame/demo-frame.js?v=fixed-size"></script>
 <style>
 /* Сцена: окно настроек слева от виджета, как в макете (Figma 11931:124266).
    Прототип повторяет светлый интерфейс продукта, поэтому тема одна — светлая. */
@@ -127,10 +127,11 @@
 }
 .ico--s { width: 16px; height: 16px; font-family: "cbuc-icons"; font-size: 16px; }
 
-html, body { height: 100%; overflow: hidden; }
+html { overflow: auto; }
 
 body {
   margin: 0;
+  min-height: 100vh;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
@@ -154,7 +155,7 @@ button:focus-visible { outline: 2px solid var(--border-info); outline-offset: 2p
 
 /* ---------- Сцена ---------- */
 
-/* Сцена 1600×900 в левом верхнем углу — расставляет и масштабирует demo-frame.
+/* Сцена 1600×900 в левом верхнем углу — размещается через demo-frame.
    Окружение виджета — «Главная страница» в редакторе (Figma 10316:68601): шапка, дашборд с заглушками,
    панель операций, уведомления и боковая панель. Всё, кроме виджета и окна настроек, — декорация. */
 .stage {
@@ -170,6 +171,8 @@ button:focus-visible { outline: 2px solid var(--border-info); outline-offset: 2p
   border-radius: var(--r-s);
   background: #eae9ee;
 }
+
+.df-panel { position: absolute; }
 
 /* Глифы иконочных шрифтов: 14 / 20 / 24 px */
 .g {
@@ -532,7 +535,11 @@ button:focus-visible { outline: 2px solid var(--border-info); outline-offset: 2p
 .widget-frame > .tb {
   position: absolute;
   left: 0;
-  top: -42px;
+  bottom: calc(100% + 8px);
+}
+.widget-frame > .tb .tb__btn[aria-pressed="true"]:hover {
+  --tb-bg: var(--tb-sel);
+  --tb-ic: var(--tb-sel-ic);
 }
 
 /* ---------- Виджет ----------
@@ -576,7 +583,8 @@ button:focus-visible { outline: 2px solid var(--border-info); outline-offset: 2p
   font-weight: var(--w-title-weight, var(--fw-bold));   /* начертание — окно настройки стиля */
   font-style: var(--w-title-style, normal);
   text-decoration: var(--w-title-deco, none);
-  line-height: 1.4;
+  line-height: 24px;   /* высота заголовка = высоте шапки, чтобы верхний отступ был честным */
+  height: 24px;
   color: var(--w-title);
   white-space: nowrap;
   overflow: hidden;
@@ -597,7 +605,8 @@ button:focus-visible { outline: 2px solid var(--border-info); outline-offset: 2p
 .w__marker {
   position: absolute;
   left: 0;
-  top: calc(var(--pad-t) + 1px);
+  top: 13px;   /* фиксированное абсолютное положение, не зависит от внутренних отступов */
+  z-index: 3;   /* поверх контента, в том числе когда заголовок выключен */
   width: 4px;
   height: 22px;
   color: var(--w-marker);
@@ -635,9 +644,9 @@ button:focus-visible { outline: 2px solid var(--border-info); outline-offset: 2p
 .w[data-kind="blocks"] .w__news{display:flex}
 .w[data-kind="blocks"] .w__table,.w[data-kind="blocks"] .w__cols,.w[data-kind="blocks"] .w__lines,.w[data-kind="blocks"] .moreButton{display:none}
 /* Заголовок не должен прилипать к маркеру при левом отступе 0: добираем до 12 px, а при отступе ≥ 12 своих добавок нет */
-/* «Новости» без заголовка: плашки от самого верха (стандартные 12 px отступа считаются как 0, лишнее добавляется) */
+/* «Новости» без заголовка: плашки начинаются ровно от верхнего внутреннего отступа (без сдвига на 2 px) */
 .w[data-kind="blocks"][data-title="off"] .w__content,
-.w[data-kind="blocks"][data-title="off"][data-fill="content"] .w__content{padding-top:max(0px, calc(var(--pad-t) - 12px))}
+.w[data-kind="blocks"][data-title="off"][data-fill="content"] .w__content{padding-top:var(--pad-t)}
 .w[data-kind="blocks"] .w__header{padding-left:max(0px, calc(12px - var(--pad-l)))}
 .w[data-kind="blocks"][data-fill="content"] .w__header{padding-left:max(var(--pad-l), 12px)}
 .w[data-kind="blocks"]:not([data-fill="content"]) .w__content{margin-right:calc(-1 * var(--pad-r))}
@@ -1036,8 +1045,8 @@ button.swatch-clear:hover { color: var(--icon-secondary); }
 /* Выпадашка «Заливка фоном» */
 .menu {
   position: absolute;
-  left: 106px;
-  top: 153px;
+  left: 0;
+  top: 0;
   z-index: 2;
   width: 217px;
   display: flex;
@@ -1534,8 +1543,8 @@ button.size-unit:hover { color: var(--text-label_hover_text-color); text-decorat
 /* Меню режимов высоты (Figma 10449:40679): позиция относительно окна (43, 140) */
 .hmenu {
   position: absolute;
-  left: 43px;
-  top: 140px;
+  left: 0;
+  top: 0;
   z-index: 3;
   width: 276px;
   display: flex;
@@ -1565,8 +1574,8 @@ button.size-unit:hover { color: var(--text-label_hover_text-color); text-decorat
 
 .presets {
   position: absolute;
-  left: 44px;
-  top: 183px;
+  left: 0;
+  top: 0;
   z-index: 3;
   display: grid;
   grid-template-columns: repeat(2, 240px);
@@ -2032,10 +2041,10 @@ const PALETTES = {
   shadow: ["#000000", "#999999", "#8991a9", "#2562aa", "#5a49ab", "#cc3d00", "#c2140a", "#e6a119", "#298e3c"],
 };
 
-// На втором уровне («Стиль») «нет цвета» не нужен: цвет сбрасывается крестиком, свойство уходит в чипсу.
-// Палитра заголовка там возвращает десятый цвет (зелёный).
+// В «Стиле» фон сохраняет кнопку «Нет цвета». Для остальных свойств цвет убирается крестиком.
+// Палитра заголовка возвращает десятый цвет (зелёный).
 function paletteFor(key) {
-  if (ui.screen !== "style") return PALETTES[key];
+  if (ui.screen !== "style" || key === "background") return PALETTES[key];
   if (key === "title") return ["#000000", "#999999", "#8991a9", "#2562aa", "#313e78", "#5a49ab", "#cc3d00", "#c2140a", "#e6a119", "#298e3c"];
   return PALETTES[key].filter(Boolean);
 }
@@ -2695,11 +2704,13 @@ function fontMenuHTML() {
   const { x, y } = ui.fontMenu;
   return `
     <div class="font-menu" style="left:${x}px;top:${y}px" role="menu" aria-label="Стиль заголовка">
-      ${Object.entries(FONTS).map(([k, f]) => `
+      ${selectedFirst(Object.keys(FONTS), state.font).map((k) => {
+        const f = FONTS[k];
+        return `
         <button class="font-menu__item" role="menuitemradio" aria-checked="${state.font === k}" data-action="font" data-font="${k}" style="font-size:${fontStyle(k).size}px">
-          ${state.font === k ? `<svg class="font-menu__bullet" width="12" height="12"><use href="#i-bullet"/></svg>` : ""}${f.label}
+          ${state.font === k ? `<svg class="font-menu__bullet" width="12" height="12"><use href="#i-bullet"/></svg>` : ""}<span class="font-menu__label">${f.label}</span>
           <span class="font-menu__arrow"><span class="btn-arrow" data-action="font-style" data-font="${k}" role="button" aria-label="${f.label}: настроить">${arrowRight}</span></span>
-        </button>`).join("")}
+        </button>`; }).join("")}
       <button class="font-menu__item font-menu__item--custom" aria-disabled="true">Свой стиль<span class="font-menu__arrow" aria-hidden="true"><span class="btn-arrow">${arrowRight}</span></span></button>
       <button class="presets__close" data-action="font-menu-close" aria-label="Закрыть"><svg width="12" height="12"><use href="#i-popup-close"/></svg></button>
     </div>`;
@@ -2791,19 +2802,6 @@ function styleScreenHTML() {
     !state.border.on && `<button class="chip" data-action="toggle" data-key="border">Границы</button>`,
   ].filter(Boolean).join("");
 
-  const menu = ui.menu === "fill" ? `
-    <div class="menu" role="menu" aria-label="Заливка фоном">
-      <div class="menu__head">
-        <span class="menu__title">Заливка фоном</span>
-        <button class="menu__close" data-action="menu" aria-label="Закрыть"><svg><use href="#i-menu-close"/></svg></button>
-      </div>
-      ${["widget", "content"].map((f) => `
-        <button class="menu__item" role="menuitemradio" aria-checked="${background.fill === f}" data-action="fill" data-fill="${f}">
-          ${radioBullet("menu__bullet", background.fill === f)}
-          ${f === "widget" ? "На всем виджете" : "Только на контенте"}
-        </button>`).join("")}
-    </div>` : "";
-
   return `
     ${subHeadHTML("Стиль")}
     <div class="win__body">
@@ -2823,16 +2821,36 @@ function styleScreenHTML() {
       </div>
 
       ${chips ? `<div class="chips">${chips}</div>` : ""}<!-- без чипс до низа окна только его отступ 4 px -->
-    </div>
-    ${menu}`;
+    </div>`;
+}
+
+function fillMenuHTML() {
+  const { background } = state;
+  return `
+    <div class="menu" role="menu" aria-label="Заливка фоном">
+      <div class="menu__head">
+        <span class="menu__title">Заливка фоном</span>
+        <button class="menu__close" data-action="menu" aria-label="Закрыть"><svg><use href="#i-menu-close"/></svg></button>
+      </div>
+      ${["widget", "content"].map((f) => `
+        <button class="menu__item" role="menuitemradio" aria-checked="${background.fill === f}" data-action="fill" data-fill="${f}">
+          ${radioBullet("menu__bullet", background.fill === f)}
+          <span>${FILL_LABELS[f]}</span>
+        </button>`).join("")}
+    </div>`;
+}
+
+function selectedFirst(keys, selected) {
+  return [selected, ...keys.filter((key) => key !== selected)];
 }
 
 // Режимы высоты: подпись на главном экране и пункт меню (Figma 10449:37401, меню 10449:40679)
 const HEIGHT_MODES = {
-  fixed:   { label: "Фиксированная",              item: "Фиксированная" },
-  content: { label: "По контенту",                item: "По контенту" },
-  limited: { label: "По контенту с ограничением", item: "По контенту с ограничениями" },
-  fill:    { label: "Заполнить",                  item: "Заполнить" },
+  fixed: "Фиксированная",
+  relative: "Относительная",
+  content: "По контенту",
+  limited: "По контенту с ограничением",
+  fill: "Заполнить",
 };
 
 // Режим высоты для главного экрана — выводится из модели размеров
@@ -2840,18 +2858,18 @@ function heightMode() {
   const { h, minH, maxH } = state.size;
   if (h.mode === "auto") return minH != null || maxH != null ? "limited" : "content";
   if (h.mode === "fill") return "fill";
-  return "fixed";   // px и % — фиксированная
+  return h.mode === "pct" ? "relative" : "fixed";
 }
-const heightModeLabel = () => state.size.h.mode === "pct" ? "Относительная" : HEIGHT_MODES[heightMode()].label;
+const heightModeLabel = () => HEIGHT_MODES[heightMode()];
 
 function heightMenuHTML() {
   const cur = heightMode();
   return `
     <div class="hmenu" role="menu" aria-label="Высота">
-      ${Object.entries(HEIGHT_MODES).map(([k, m]) => `
+      ${selectedFirst(Object.keys(HEIGHT_MODES), cur).map((k) => `
         <button class="hmenu__item" role="menuitemradio" aria-checked="${cur === k}" data-action="height-mode" data-mode="${k}">
           ${radioBullet("hmenu__bullet", cur === k)}
-          ${m.item}
+          <span>${HEIGHT_MODES[k]}</span>
         </button>`).join("")}
       <button class="presets__close" data-action="height-menu-close" aria-label="Закрыть"><svg width="12" height="12"><use href="#i-popup-close"/></svg></button>
     </div>`;
@@ -2859,6 +2877,7 @@ function heightMenuHTML() {
 
 // Меню величин (PropertyGrid 23509:289386): режим оси + «Добавить» краевые значения
 const SIZE_MODES = { px: "фиксированная (px)", pct: "относительная (%)", auto: "по контенту (auto)", fill: "заполнить" };
+const SIZE_UNITS = { px: "px", pct: "%", auto: "по контенту", fill: "заполнить" };
 const EDGE_ITEMS = { minW: "Min ширину", maxW: "Max ширину", minH: "Min высоту", maxH: "Max высоту" };
 function sizeMenuHTML() {
   const { x, y, key } = ui.sizeMenu;
@@ -2867,9 +2886,9 @@ function sizeMenuHTML() {
   const free = Object.entries(EDGE_ITEMS).filter(([k]) => k.endsWith(key.toUpperCase()) && state.size[k] == null);
   return `
     <div class="size-menu" style="left:${x}px;top:${y}px" role="menu" aria-label="Величина">
-      ${Object.entries(SIZE_MODES).map(([m, label]) => `
+      ${selectedFirst(Object.keys(SIZE_MODES), cur).map((m) => `
         <button class="size-menu__item" role="menuitemradio" aria-checked="${cur === m}" data-action="size-mode" data-key="${key}" data-mode="${m}">
-          ${radioBullet("size-menu__bullet", cur === m)}${label}
+          ${radioBullet("size-menu__bullet", cur === m)}<span class="size-menu__label">${cur === m ? SIZE_UNITS[m] : SIZE_MODES[m]}</span>
         </button>`).join("")}
       ${free.length ? `
         <div class="size-menu__group">Добавить</div>
@@ -2882,7 +2901,6 @@ function sizeMenuHTML() {
 function sizeScreenHTML() {
   const { size, padding, margin, hideEmpty } = state;
   // Поле размера (PropertyGrid 23509:285935): значение + единица; клик по единице — меню величин
-  const UNIT = { px: "px", pct: "%", auto: "по контенту", fill: "заполнить" };
   const actual = { w: widgetFrame.offsetWidth, h: widgetFrame.offsetHeight };
   const sizeField = (k, label) => {
     const a = size[k];
@@ -2892,7 +2910,7 @@ function sizeScreenHTML() {
       <span class="label">${label}</span>
       <label class="size-field">
         <input id="size-${k}" data-field="size.${k}" value="${value}" placeholder="${fixed ? "" : actual[k]}" inputmode="numeric" maxlength="4" aria-label="${label}">
-        <button class="size-unit" data-action="size-menu" data-key="${k}" aria-haspopup="menu">${UNIT[a.mode]}</button>
+        <button class="size-unit" data-action="size-menu" data-key="${k}" aria-haspopup="menu">${SIZE_UNITS[a.mode]}</button>
       </label>`;
   };
   // Краевые значения: Min/Max ширина/высота, px, ✕ — убрать
@@ -3094,6 +3112,7 @@ function renderSettings() {
     settingsSlot.querySelector(".win__body").replaceWith(tmp.querySelector(".win__body"));
   } else {
     settingsSlot.innerHTML = `<section class="win" aria-label="Настройки виджета">${SCREENS[ui.screen]()}</section>`
+      + (ui.menu === "fill" ? fillMenuHTML() : "")
       + (ui.picker ? pickerHTML() : "")
       + (ui.presets ? presetsHTML() : "")
       + (ui.heightMenu ? heightMenuHTML() : "")
@@ -3107,6 +3126,28 @@ function renderSettings() {
     settingsSlot.dataset.screen = ui.screen;
   }
   paintIcons(settingsSlot);
+  positionChoicePopup(".menu", "[data-menu=fill]", ".menu__item > span");
+  positionChoicePopup(".hmenu", "[data-action=height-menu]", ".hmenu__item > span");
+  positionChoicePopup(".presets", "[data-action=presets]");
+  positionChoicePopup(".font-menu", "[data-action=font-menu]", ".font-menu__label");
+  if (ui.sizeMenu) {
+    positionChoicePopup(".size-menu", `[data-action=size-menu][data-key="${ui.sizeMenu.key}"]`, ".size-menu__label");
+  }
+}
+
+function positionChoicePopup(popupSelector, triggerSelector, labelSelector) {
+  const popup = settingsSlot.querySelector(popupSelector);
+  const trigger = settingsSlot.querySelector(triggerSelector);
+  if (!popup || !trigger) return;
+  const anchor = trigger.getBoundingClientRect();
+  const box = popup.getBoundingClientRect();
+  const label = labelSelector ? popup.querySelector(labelSelector) : null;
+  const target = label?.getBoundingClientRect() ?? box;
+  const offsetX = label ? 0 : -4;
+  const offsetY = label ? (anchor.height - target.height) / 2 : -4;
+  const origin = popupPos(popup);
+  popup.style.left = `${origin.x + (anchor.left - target.left + offsetX) / frame.scale}px`;
+  popup.style.top = `${origin.y + (anchor.top - target.top + offsetY) / frame.scale}px`;
 }
 
 // Действия окна
@@ -3170,17 +3211,15 @@ const ACTIONS = {
     setState((s) => { s.shadow = before; });
   },
 
-  // Шрифт заголовка: меню открывается вниз от строки — первый пункт (45 px) на уровне ссылки
-  "font-menu": (el) => {
-    const above = 8 + 45 / 2;   // отступ меню + половина первого пункта
-    ui.fontMenu = ui.fontMenu || ui.fontEditor ? null : popupPos(el, -30, Math.round(el.getBoundingClientRect().height / 2 - above));
+  "font-menu": () => {
+    ui.fontMenu = ui.fontMenu || ui.fontEditor ? null : { x: 0, y: 0 };
     ui.fontEditor = null;
     render();
   },
   "font-menu-close": () => { ui.fontMenu = null; render(); },
   // Окно настройки стиля: стрелка в строке меню заменяет меню окном, «‹» возвращает меню
   "font-style": (el) => {
-    const { x, y } = ui.fontMenu;
+    const { x, y } = popupPos(el.closest(".font-menu"));
     ui.fontMenu = null;
     ui.fontEditor = { x, y, key: el.dataset.font, draft: fontStyle(el.dataset.font) };
     render();
@@ -3271,6 +3310,7 @@ const ACTIONS = {
       const h = s.size.h;
       switch (el.dataset.mode) {
         case "fixed":   h.mode = "px"; break;
+        case "relative": h.mode = "pct"; break;
         case "content": h.mode = "auto"; s.size.minH = s.size.maxH = null; break;
         case "limited": h.mode = "auto"; s.size.minH ??= 200; s.size.maxH ??= 500; break;
         case "fill":    h.mode = "fill"; break;
@@ -3575,6 +3615,10 @@ function setScenario(id) {
 }
 const frame = DemoFrame.mount({
   stage: document.getElementById("stage"),
+  width: 1600,
+  height: 900,
+  panelWidth: 300,
+  fixedSize: true,
   top: 4,   // отступ сверху, чтобы сцена не липла к краю окна (слева 4 px задаёт рамка)
   scenarios: [
            { id: "demo", title: "Демо-виджет" },
@@ -3584,7 +3628,23 @@ const frame = DemoFrame.mount({
   value: { scenario: "typical" },
   onChange: (v) => setScenario(v.scenario),
   links: [{ title: "Макет в Figma", href: "https://www.figma.com/design/44fX18O5Huk4hmoaANMNIC/?node-id=11931-124266" }],
-  team: [{ label: "Design", name: "Мария Смирнова" }, { label: "Develop" }],
+  team: [
+    {
+      label: "Design",
+      name: "Авдеев Даниил",
+      links: [
+        { title: "Описание", href: "https://online.saby.ru/page/kbase_entity/e21d444a-6582-4d78-a5b9-575d34825fd3?folderId=e21d444a-6582-4d78-a5b9-575d34825fd3" },
+        { title: "Согласование макета", href: "https://online.sbis.ru/opendoc.html?guid=019f22d6-10ad-7e4e-8ba8-95fc0491c17c&client=3" },
+      ],
+    },
+    {
+      label: "Develop",
+      name: "Чернышева Светлана",
+      links: [
+        { title: "Проект", href: "https://project.sbis.ru/uuid/10494283-52d9-4e2f-83e7-be87c159aacb/page/project-main" },
+      ],
+    },
+  ],
 });
 
 w.dataset.kind = "typical";

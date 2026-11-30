@@ -91,6 +91,7 @@
       head: null, devices: [], device: null, scenarios: [], bottomScenarios: [], links: [], team: [],
       value: null, onChange: null, onDevice: null, onScale: null,
       viewport: null,                    // элемент, под который масштабируется рамка; по умолчанию — окно
+      fixedSize: false,                  // сохраняет масштаб 1:1
     }, opts);
     const stage = o.stage;
     if (!stage) throw new Error('DemoFrame.mount: нужен stage — элемент сцены');
@@ -188,19 +189,21 @@
     let scale = 1;
     stage.style.transformOrigin = '0 0';
     function fit() {
-      const vp = o.viewport;
-      const vw = (vp ? vp.clientWidth : document.documentElement.clientWidth) - o.left;
-      const vh = (vp ? vp.clientHeight : document.documentElement.clientHeight) - o.top;
       const headH = o.head ? o.headHeight : 0;
-      scale = Math.max(0.1, Math.min(vw / (o.width + o.gap + o.panelWidth), vh / (headH + o.height)));
+      if (!o.fixedSize) {
+        const vp = o.viewport;
+        const vw = (vp ? vp.clientWidth : document.documentElement.clientWidth) - o.left;
+        const vh = (vp ? vp.clientHeight : document.documentElement.clientHeight) - o.top;
+        scale = Math.max(0.1, Math.min(vw / (o.width + o.gap + o.panelWidth), vh / (headH + o.height)));
+      }
       const y = o.top + headH * scale;
       if (head) head.style.transform = `translate(0px, ${o.top}px) scale(${scale})`;
       stage.style.transform = `translate(${o.left}px, ${y}px) scale(${scale})`;
       panel.style.transform = `translate(${o.left + (o.width + o.gap) * scale}px, ${y}px) scale(${scale})`;
       if (o.onScale) o.onScale(scale);
     }
-    const ro = new ResizeObserver(fit);
-    ro.observe(o.viewport || document.documentElement);
+    const ro = o.fixedSize ? null : new ResizeObserver(fit);
+    ro?.observe(o.viewport || document.documentElement);
     fit();
 
     return {
@@ -211,7 +214,7 @@
       setDevice: (id) => setDevice(id),
       fit,
       root, head, panel,
-      destroy() { ro.disconnect(); root.remove(); },
+      destroy() { ro?.disconnect(); root.remove(); },
     };
   }
 

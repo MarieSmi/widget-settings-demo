@@ -64,7 +64,7 @@
 .df-link span:last-child { padding: 3px 0 4px; }
 .df-link:hover span:last-child, .df-team__link:hover { text-decoration: underline from-font; text-underline-position: from-font; }
 .df-team { display: flex; align-items: flex-start; gap: 8px; padding: 8px 6px; border-radius: 8px; background: var(--background-background-color); }
-.df-team__label { flex: none; width: 54px; color: var(--text-label_text-color); }
+.df-team__label { flex: none; width: max-content; color: var(--text-label_text-color); }
 .df-team__info { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .df-team__name { color: var(--text-text-color); }
 .df-team__link { color: var(--text-secondary_text-color); text-decoration: none; }
