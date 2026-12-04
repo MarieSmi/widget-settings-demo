@@ -173,6 +173,7 @@ button:focus-visible { outline: 2px solid var(--border-info); outline-offset: 2p
 }
 
 .df-panel { position: absolute; }
+.df-radio[data-scenario="blocks"]:not(.is-on) + .df-sub { display: none; }
 
 /* Глифы иконочных шрифтов: 14 / 20 / 24 px */
 .g {
@@ -642,6 +643,8 @@ button:focus-visible { outline: 2px solid var(--border-info); outline-offset: 2p
 /* Вариант «Виджет с блочным контентом» (Новости): карточки фиксированного размера, лишние обрезаются шириной виджета */
 .w__news{display:none;gap:8px;height:var(--nc-h,224px);flex:none}
 .w[data-kind="blocks"] .w__news{display:flex}
+.w[data-kind="spacing"] .w__news { display: flex; }
+.w[data-kind="spacing"] .w__table, .w[data-kind="spacing"] .w__cols, .w[data-kind="spacing"] .moreButton { display: none; }
 .w[data-kind="blocks"] .w__table,.w[data-kind="blocks"] .w__cols,.w[data-kind="blocks"] .w__lines,.w[data-kind="blocks"] .moreButton{display:none}
 /* Заголовок не должен прилипать к маркеру при левом отступе 0: добираем до 12 px, а при отступе ≥ 12 своих добавок нет */
 /* «Новости» без заголовка: плашки начинаются ровно от верхнего внутреннего отступа (без сдвига на 2 px) */
@@ -661,6 +664,56 @@ button:focus-visible { outline: 2px solid var(--border-info); outline-offset: 2p
 .ncard--thumb .ncard__d{-webkit-line-clamp:calc(var(--nc-lines,2) + 1)}
 
 /* Уникальные настройки виджета «Новости» */
+.w__counters { display: none; gap: 24px; }
+.w[data-kind="counters"] .w__counters { display: flex; }
+.w[data-kind="counters"] .w__table,
+.w[data-kind="counters"] .w__cols,
+.w[data-kind="counters"] .moreButton { display: none; }
+.counter { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.counter__label { color: var(--text-label); font-size: 14px; line-height: 20px; }
+.counter__value { display: flex; align-items: center; gap: 8px; font-size: 24px; line-height: 28px; font-weight: 600; }
+.counter__icon { flex: none; width: 24px; height: 24px; color: var(--icon-unaccented); }
+.w__counters[data-layout="value-first"] .counter__label { order: 1; }
+.w__counters[data-layout="rows"] { flex-direction: column; gap: 12px; }
+.w__counters[data-layout="rows"] .counter { flex-direction: row; align-items: center; justify-content: space-between; }
+.counter-set { gap: 12px; }
+.cloud.counter-set--items { padding: 8px 0; gap: 0; }
+.counter-set--items > .news-set__plus { margin-left: 4px; padding: 2px 8px 0; height: 26px; font-size: 12px; color: #999; }
+.counter-set__list { display: flex; flex-direction: column; gap: 0; width: 100%; }
+.counter-set__entry { position: relative; display: flex; align-items: center; gap: 3px; height: 31px; padding: 3px 36px 4px 12px; }
+.counter-set__entry:hover, .counter-set__entry:focus-within { background: var(--background-hover_background-color); }
+.counter-set__options { position: absolute; right: 6px; top: 0; height: 31px; width: 24px; opacity: 0; color: var(--text-label); flex: none; }
+.counter-set__entry:hover .counter-set__options, .counter-set__entry:focus-within .counter-set__options { opacity: 1; }
+.counter-total { position: relative; flex: 1; height: 28px; border-bottom: 1px solid var(--border-unaccented); }
+.counter-total select { appearance: none; border: 0; background: transparent; padding: 0 20px 0 0; width: 100%; height: 100%; font: inherit; color: var(--text); cursor: pointer; }
+.counter-total[data-empty] select { color: var(--components-input-placeholder-color_inputtext, rgba(137,145,169,.6)); }
+.counter-total select:disabled { opacity: 1; cursor: default; }
+.counter-total select { font-size: 17px; }
+.counter-set--items .news-set__plus { display: flex; align-items: center; gap: 4px; }
+.counter-add__icon { display: flex; align-items: center; justify-content: center; width: 12px; height: 24px; flex: none; font-family: "cbuc-icons"; font-size: 12px; font-weight: normal; color: #ccc; line-height: 1; }
+.precision-menu .hmenu__item { cursor: default; }
+.counter-total::after { content: "\ea90"; font-family: "cbuc-icons24"; font-size: 16px; color: #999; opacity: .6; position: absolute; right: 0; top: 5px; pointer-events: none; }
+.counter-set__entry > span { flex: none; width: 14px; color: #999; }
+.counter-set__entry input { min-width: 0; width: 100%; border: 0; background: transparent; padding: 0; font: inherit; color: inherit; }
+.counter-set__select { min-width: 0; flex: 1; border: 0; padding: 0; background: transparent; font: inherit; color: var(--text-link, #0066cc); cursor: pointer; }
+.counter-layouts { display: flex; gap: 12px; }
+.counter-layout { position: relative; flex: none; width: 94px; height: 52px; border: 1px solid #ccc; border-radius: 6px; background: #fff; padding: 5px 7px; cursor: pointer; overflow: hidden; display: flex; gap: 12px; }
+.counter-layout::after { content: ""; position: absolute; right: 0; top: 0; height: 100%; width: 12px; background: linear-gradient(90deg, transparent, rgba(225,225,225,.41) 61%, #ccc); opacity: .5; pointer-events: none; }
+.counter-layout[aria-pressed="true"] { border-color: #f6733c; background: #fff8f5; }
+.counter-layout[aria-pressed="true"]::after { background: linear-gradient(90deg, transparent, rgba(255,193,168,.56) 61%, rgba(246,115,60,.8)); }
+.counter-layout:hover { background: var(--bg-hover); }
+.counter-layout__sample { display: flex; flex-direction: column; gap: 4px; text-align: left; }
+.counter-layout__sample small { color: var(--text-label); font-size: 11px; white-space: nowrap; }
+.counter-layout__sample strong { display: flex; align-items: center; font-size: 17px; font-weight: 600; }
+.counter-layout[data-layout="value-first"] small { order: 1; }
+.counter-layout[data-layout="rows"] { flex-direction: column; gap: 4px; padding: 4px 6px; }
+.counter-layout[data-layout="rows"]::after { top: auto; bottom: 0; width: 100%; height: 12px; background: linear-gradient(transparent, #ccc); }
+.counter-layout[data-layout="rows"][aria-pressed="true"]::after { background: linear-gradient(transparent, #f6733c); }
+.counter-layout[data-layout="rows"] .counter-layout__sample { flex-direction: row; gap: 8px; align-items: center; }
+.counter-layout[data-layout="rows"] small { font-size: 10px; }
+.counter-layout[data-layout="rows"] strong { font-size: 11px; }
+.precision-menu { width: 156px; }
+.counter-options { width: 156px; }
 .news-set{gap:12px}
 .news-set__subs{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border-unaccented);padding:2px 0 4px;color:var(--text-label)}
 .news-set__subs span:first-child{flex:1}
@@ -744,6 +797,16 @@ button:focus-visible { outline: 2px solid var(--border-info); outline-offset: 2p
 }
 
 /* Границы: на карточке, а в стиле «снаружи» — на подложке контента */
+.w[data-kind="spacing"] { padding: var(--pad-t) var(--pad-r) var(--pad-b) var(--pad-l); }
+.w[data-kind="spacing"] .w__header {
+  margin: 0;
+  height: auto;
+  min-height: 24px;
+  padding: var(--head-t) var(--head-r) var(--head-b) var(--head-l);
+}
+.w[data-kind="spacing"] .w__content { padding: 0; margin: 0; }
+.header-padding-editor { position: relative; padding-right: 24px; }
+
 .w[data-border="on"]:not([data-fill="content"]),
 .w[data-border="on"][data-fill="content"] .w__content {
   border-style: var(--w-border-style);
@@ -2087,9 +2150,20 @@ const DEFAULT_STATE = {
   },
   // Отступы по сторонам; split — раскрыт редактор по сторонам (PropertyGrid 24008:202564)
   padding: { top: 12, right: 12, bottom: 12, left: 12, split: false },   // внутренние
+  headerPadding: { top: 0, right: 0, bottom: 0, left: 0, split: false },
   margin:  { top: 0, right: 0, bottom: 0, left: 0, split: false },       // внешние
   hideEmpty: true,                // «Скрывать без данных»
   news: { subs: "Все подписки", types: "все типы", unread: false, layout: 2, direction: "Авто" },   // уникальные свойства «Новостей»
+  counters: {
+    titleHeightExtra: 0,
+    items: [
+      { title: "Всего денег", value: 97924078, icon: "coins" },
+      { title: "Нам должны", value: 3258104, icon: "clock" },
+    ],
+    precision: "none",
+    total: "",
+    layout: "labels-first",
+  },
   font: "h4",                     // стиль заголовка: h1…h6 (Figma 10404:99461)
   fontStyles: {},                 // правки стилей из окна «настройка стиля»: { h4: { size, bold, italic, underline, strike } }
   // Иконка заголовка (Figma 10501:47174): глиф cbuc-icons24, размер, цвет
@@ -2174,6 +2248,7 @@ widgetSlot.innerHTML = `
     <div class="w__content">
       <div class="w__lines" aria-label="Контент виджета"><div class="w__line"></div><div class="w__line"></div><div class="w__line"></div><div class="w__line"></div></div>
       <div class="w__news" aria-label="Контент виджета">${newsCardsHTML()}</div>
+      <div class="w__counters" aria-label="Набор счетчиков"></div>
       <div class="w__table" aria-label="Контент виджета"><div class="w__grp w__grp--main"><div class="w__row"><span class="w__who"><span class="w__name">Газпром, ПАО</span><span class="w__city">Санкт-Петербург</span></span><span class="w__num w__num--a">5 846 352</span><span class="w__num w__num--b">2 666 585</span></div><div class="w__row"><span class="w__who"><span class="w__name">Сбербанк, ПАО</span><span class="w__city">Москва</span></span><span class="w__num w__num--a">4 544 055</span><span class="w__num w__num--b"></span></div><div class="w__row"><span class="w__who"><span class="w__name">ЛУКойл, ПАО</span><span class="w__city">Москва</span></span><span class="w__num w__num--a">3 453 224</span><span class="w__num w__num--b">5 336 348</span></div><div class="w__row"><span class="w__who"><span class="w__name">Агроторг, ООО</span><span class="w__city">Санкт-Петербург</span></span><span class="w__num w__num--a">3 440 848</span><span class="w__num w__num--b">176 097</span></div><div class="w__row"><span class="w__who"><span class="w__name">Тандер, АО (Магнит)</span><span class="w__city">Краснодар</span></span><span class="w__num w__num--a">3 050 026</span><span class="w__num w__num--b">195 656</span></div><div class="w__row"><span class="w__who"><span class="w__name">Банк ВТБ, ПАО</span><span class="w__city">Санкт-Петербург</span></span><span class="w__num w__num--a">2 051 251</span><span class="w__num w__num--b"></span></div><div class="w__row"><span class="w__who"><span class="w__name">Магнит, ПАО</span><span class="w__city">Краснодар</span></span><span class="w__num w__num--a">1 874 310</span><span class="w__num w__num--b">98 420</span></div><div class="w__row"><span class="w__who"><span class="w__name">Ростелеком, ПАО</span><span class="w__city">Москва</span></span><span class="w__num w__num--a">1 602 775</span><span class="w__num w__num--b"></span></div><div class="w__row"><span class="w__who"><span class="w__name">Лента, ООО</span><span class="w__city">Санкт-Петербург</span></span><span class="w__num w__num--a">1 255 640</span><span class="w__num w__num--b">74 118</span></div><div class="w__row"><span class="w__who"><span class="w__name">Новатэк, ПАО</span><span class="w__city">Москва</span></span><span class="w__num w__num--a">1 120 390</span><span class="w__num w__num--b">310 042</span></div><div class="w__row"><span class="w__who"><span class="w__name">Уралкалий, ПАО</span><span class="w__city">Березники</span></span><span class="w__num w__num--a">987 214</span><span class="w__num w__num--b"></span></div><div class="w__row"><span class="w__who"><span class="w__name">Мечел, ПАО</span><span class="w__city">Москва</span></span><span class="w__num w__num--a">854 902</span><span class="w__num w__num--b">61 337</span></div></div><div class="w__grp w__grp--bold"><div class="w__row"><span class="w__who"><span class="w__name">Компания &quot;Тензор&quot;, ООО</span><span class="w__city">Ярославль</span></span><span class="w__num w__num--a">22 473</span><span class="w__num w__num--b">16 476</span></div><div class="w__row"><span class="w__who"><span class="w__name">УЦ Саби, ООО</span><span class="w__city">Калининград</span></span><span class="w__num w__num--a">264</span><span class="w__num w__num--b">116</span></div><div class="w__row"><span class="w__who"><span class="w__name">Мили, ООО</span><span class="w__city">Ярославль</span></span><span class="w__num w__num--a">247</span><span class="w__num w__num--b">187</span></div><div class="w__row"><span class="w__who"><span class="w__name">Квеста Бухобслуживание, ООО</span><span class="w__city">Ярославль</span></span><span class="w__num w__num--a">53</span><span class="w__num w__num--b">140</span></div></div></div>
     </div>
     ${moreButtonHTML({ static: true })}
@@ -2189,7 +2264,7 @@ const wIcon = document.getElementById("w-icon");
 // «Новости»: общая высота виджета не зависит от заголовка. Когда заголовок выключен, освободившееся место
 // отдаём плашкам: сначала новыми строками описания (по 20 px), остаток — высоте картинки
 function fitNews() {
-  if (w.dataset.kind !== "blocks") return;
+  if (!["blocks", "spacing"].includes(w.dataset.kind)) return;
   const news = w.querySelector(".w__news");
   const off = w.dataset.title === "off";
   const top = () => news.getBoundingClientRect().top - w.getBoundingClientRect().top;
@@ -2232,10 +2307,43 @@ function fitTable() {
   show(g1, r1, n1); show(g2, r2, n2);
 }
 
+function counterIconHTML(icon) {
+  const drawing = icon === "clock"
+    ? '<circle cx="12" cy="12" r="9.5"/><path d="M12 5.5V12h6"/>'
+    : '<ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v4c0 4 16 4 16 0V7M3 13v4c0 4 16 4 16 0v-3"/>';
+  return `<svg class="counter__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">${drawing}</svg>`;
+}
+
+function renderCounters() {
+  const container = w.querySelector(".w__counters");
+  container.dataset.layout = state.counters.layout;
+  const { items, precision, total } = state.counters;
+  const divisor = { none: 1, thousands: 1000, millions: 1000000, billions: 1000000000 }[precision];
+  const suffix = { none: "", thousands: " тыс", millions: " млн", billions: " млрд" }[precision];
+  const format = (value) => new Intl.NumberFormat("ru-RU", {
+    maximumFractionDigits: precision === "none" ? 0 : 2,
+  }).format(value / divisor) + suffix;
+  const entries = [...items];
+  if (total && items.length) {
+    const sum = items.reduce((value, item) => value + item.value, 0);
+    entries.push({ title: "Итого", value: total === "average" ? sum / items.length : sum, icon: "coins" });
+  }
+  container.innerHTML = entries.map((item) => `
+    <div class="counter">
+      <span class="counter__label">${esc(item.title)}</span>
+      <span class="counter__value">${counterIconHTML(item.icon)}${format(item.value)}</span>
+    </div>`).join("");
+}
+
 function renderWidget() {
+  renderCounters();
   // Предпросмотр заголовка из черновика пикера (выключенный заголовок, открыт пикер текста)
   const title = ui.picker?.preview ? ui.picker.draft : state.title;
   const titleOn = title.on && !!title.color;
+  if (w.dataset.kind === "counters" && !titleOn && state.counters.titleHeightExtra) {
+    if (state.size.h.mode === "px") state.size.h.px -= state.counters.titleHeightExtra;
+    state.counters.titleHeightExtra = 0;
+  }
   // Без заголовка «фон только на контенте» не отличим от фона на всём виджете
   const fill = titleOn ? state.background.fill : "widget";
 
@@ -2290,8 +2398,24 @@ function renderWidget() {
   for (const [side, v] of [["t", padding.top], ["r", padding.right], ["b", padding.bottom], ["l", padding.left]]) {
     w.style.setProperty(`--pad-${side}`, v + "px");
   }
+  for (const [side, key] of [["t", "top"], ["r", "right"], ["b", "bottom"], ["l", "left"]]) {
+    w.style.setProperty(`--head-${side}`, state.headerPadding[key] + "px");
+  }
   fitTable();
   fitNews();
+  if (w.dataset.kind === "counters" && state.size.h.mode === "px") {
+    const box = w.getBoundingClientRect();
+    const content = w.querySelector(".w__counters").getBoundingClientRect();
+    const css = getComputedStyle(w);
+    const required = Math.ceil((content.bottom - box.top) / frame.scale
+      + parseFloat(css.paddingBottom) + parseFloat(css.borderBottomWidth || 0));
+    if (required > w.offsetHeight) {
+      const extra = required - w.offsetHeight;
+      state.size.h.px += extra;
+      if (titleOn) state.counters.titleHeightExtra += extra;
+      widgetFrame.style.height = state.size.h.px + "px";
+    }
+  }
 }
 
 // Применить пресет стиля: раскладка и включённость элементов; выбранные цвета сохраняются
@@ -2414,11 +2538,55 @@ function newsSettingsHTML() {
       </div>`;
 }
 
+function counterSettingsHTML() {
+  const { items, precision, total, layout } = state.counters;
+  const options = (values, selected) => Object.entries(values).map(([value, title]) =>
+    `<option value="${value}" ${value === selected ? "selected" : ""}>${title}</option>`).join("");
+  return `
+    <div class="cloud counter-set counter-set--items">
+      <div class="counter-set__list">
+        ${items.map((item, index) => `
+          <div class="counter-set__entry"><span>${index + 1}.</span>
+            <input data-counter-index="${index}" value="${esc(item.title)}" aria-label="Название счетчика ${index + 1}">
+            <button class="counter-set__options" data-action="counter-options" data-index="${index}" aria-label="Опции счетчика ${index + 1}">⋮</button>
+          </div>`).join("")}
+      </div>
+      <button class="news-set__plus" aria-disabled="true"><span class="counter-add__icon" aria-hidden="true">&#xeadd;</span><span>Счетчик</span></button>
+    </div>
+    <div class="cloud"><div class="form">
+      <span class="label">Точность</span>
+      <span><button class="link" data-action="precision-menu" aria-haspopup="menu">${PRECISION_LABELS[precision]}</button></span>
+      <span class="label">Итог</span>
+      <span class="counter-total" ${total ? "" : "data-empty"}>
+        <select disabled tabindex="-1" aria-label="Метод итога">
+          ${options({ "": "Выберите метод", sum: "Сумма", average: "Среднее" }, total)}
+        </select>
+      </span>
+    </div></div>
+    <div class="cloud counter-set">
+      <strong>Компоновка</strong>
+      <div class="counter-layouts">
+        ${["labels-first", "value-first", "rows"].map((value, index) => `
+          <button class="counter-layout" data-action="counter-layout" data-layout="${value}" aria-pressed="${layout === value}" aria-label="${["Подписи сверху", "Подписи снизу", "Счетчики строками"][index]}">
+            ${Array.from({ length: value === "rows" ? 3 : 2 }, () => `<span class="counter-layout__sample"><small>Счетчик</small><strong>123<img src="assets/counter-preview-${value === "rows" ? 12 : 16}.svg" alt=""></strong></span>`).join("")}
+          </button>`).join("")}
+      </div>
+    </div>`;
+}
+
+const PRECISION_LABELS = { none: "Не округлять", thousands: "тыс", millions: "млн", billions: "млрд" };
+function precisionMenuHTML() {
+  return `<div class="hmenu precision-menu" role="menu" aria-label="Точность">
+    ${Object.entries(PRECISION_LABELS).map(([key, title]) => `<button class="hmenu__item" role="menuitemradio" aria-checked="${state.counters.precision === key}" data-action="precision" data-value="${key}">${radioBullet("hmenu__bullet", state.counters.precision === key)}<span>${title}</span></button>`).join("")}
+    <button class="presets__close" data-action="precision-close" aria-label="Закрыть"><svg width="12" height="12"><use href="#i-popup-close"/></svg></button>
+  </div>`;
+}
+
 function mainScreenHTML() {
   return `
     ${headHTML()}
     <div class="win__body">
-      ${w.dataset.kind === "demo" ? `<div class="cloud cloud--stub">Уникальные свойства виджета</div>` : w.dataset.kind === "blocks" ? newsSettingsHTML() : ""}
+      ${w.dataset.kind === "demo" ? `<div class="cloud cloud--stub">Уникальные свойства виджета</div>` : ["blocks", "spacing"].includes(w.dataset.kind) ? newsSettingsHTML() : w.dataset.kind === "counters" ? counterSettingsHTML() : ""}
       <div class="cloud">
         <div class="row">
           <span class="label">Высота</span>
@@ -2786,6 +2954,15 @@ function styleScreenHTML() {
          <span class="editor">${swatchEditor("title", "Заголовок", true)}</span>
          <span class="label">Шрифт</span>
          <span><button class="link" data-action="font-menu" aria-haspopup="menu">${FONTS[state.font].label}</button></span>
+         ${w.dataset.kind === "spacing" ? `
+           <span class="label">Отступы</span>
+           <span class="header-padding-editor">
+             ${state.headerPadding.split ? sideBox("headerPadding", "Отступы") : `<span class="pad-fields">
+               <label class="pad-field"><svg class="icon" width="12" height="12"><use href="#i-pad-h"/></svg><input data-field="headerPadding.h" value="${state.headerPadding.left}" inputmode="numeric" maxlength="3" aria-label="Отступы по горизонтали"></label>
+               <label class="pad-field"><svg class="icon" width="12" height="12"><use href="#i-pad-v"/></svg><input data-field="headerPadding.v" value="${state.headerPadding.top}" inputmode="numeric" maxlength="3" aria-label="Отступы по вертикали"></label>
+             </span>`}
+             ${sideSwitch("headerPadding", "padSides", "Отступы по сторонам")}
+           </span>` : ""}
          ${state.icon.on && state.icon.glyph ? iconRowHTML() : ""}
          ${markerOn ? markerRow : ""}
        </div></div>`
@@ -2928,16 +3105,6 @@ function sizeScreenHTML() {
   const heightField = sizeField("h", "Высота");
   const maxField = edgeRows;
   // Отступы: два поля (по горизонтали / вертикали) или блок по сторонам (PropertyGrid 23882:236302)
-  const padRow = (group, label) => `
-    <div class="pad-row">
-      <span class="label">${label}</span>
-      ${state[group].split ? sideBox(group, label) : `
-      <span class="pad-fields">
-        <label class="pad-field"><svg class="icon" width="12" height="12"><use href="#i-pad-h"/></svg><input data-field="${group}.h" value="${state[group].left}" inputmode="numeric" maxlength="3" aria-label="${label} по горизонтали"></label>
-        <label class="pad-field"><svg class="icon" width="12" height="12"><use href="#i-pad-v"/></svg><input data-field="${group}.v" value="${state[group].top}" inputmode="numeric" maxlength="3" aria-label="${label} по вертикали"></label>
-      </span>`}
-      ${sideSwitch(group, "padSides", `${label} отступы по сторонам`)}
-    </div>`;
   return `
     ${subHeadHTML("Размер")}
     <div class="win__body">
@@ -2946,7 +3113,7 @@ function sizeScreenHTML() {
       </div>
       <div class="cloud cloud--pads">
         <span class="cloud__title">Отступы</span>
-        <div class="pads">${padRow("padding", "Внутренние")}${padRow("margin", "Внешние")}</div>
+        <div class="pads">${paddingRowHTML("padding", "Внутренние")}${paddingRowHTML("margin", "Внешние")}</div>
       </div>
       <div class="cloud">
         <div class="toggle-row">
@@ -2954,6 +3121,19 @@ function sizeScreenHTML() {
           <button class="switch" role="switch" aria-checked="${hideEmpty}" data-action="hide-empty" aria-label="Скрывать без данных"><span class="switch__track"></span></button>
         </div>
       </div>
+    </div>`;
+}
+
+function paddingRowHTML(group, label) {
+  return `
+    <div class="pad-row">
+      <span class="label">${label}</span>
+      ${state[group].split ? sideBox(group, label) : `
+      <span class="pad-fields">
+        <label class="pad-field"><svg class="icon" width="12" height="12"><use href="#i-pad-h"/></svg><input data-field="${group}.h" value="${state[group].left}" inputmode="numeric" maxlength="3" aria-label="${label} по горизонтали"></label>
+        <label class="pad-field"><svg class="icon" width="12" height="12"><use href="#i-pad-v"/></svg><input data-field="${group}.v" value="${state[group].top}" inputmode="numeric" maxlength="3" aria-label="${label} по вертикали"></label>
+      </span>`}
+      ${sideSwitch(group, "padSides", `${label} отступы по сторонам`)}
     </div>`;
 }
 
@@ -3116,6 +3296,8 @@ function renderSettings() {
       + (ui.picker ? pickerHTML() : "")
       + (ui.presets ? presetsHTML() : "")
       + (ui.heightMenu ? heightMenuHTML() : "")
+      + (ui.precisionMenu ? precisionMenuHTML() : "")
+      + (ui.counterOptions != null ? `<div class="hmenu counter-options" role="menu"><button class="hmenu__item" data-action="counter-remove" data-index="${ui.counterOptions}">Удалить</button></div>` : "")
       + (ui.sizeMenu ? sizeMenuHTML() : "")
       + (ui.shadowPalette ? shadowPaletteHTML() : "")
       + (ui.shadowEditor ? shadowEditorHTML() : "")
@@ -3128,6 +3310,8 @@ function renderSettings() {
   paintIcons(settingsSlot);
   positionChoicePopup(".menu", "[data-menu=fill]", ".menu__item > span");
   positionChoicePopup(".hmenu", "[data-action=height-menu]", ".hmenu__item > span");
+  positionChoicePopup(".precision-menu", "[data-action=precision-menu]", '.hmenu__item > span');
+  if (ui.counterOptions != null) positionChoicePopup(".counter-options", `[data-action=counter-options][data-index="${ui.counterOptions}"]`);
   positionChoicePopup(".presets", "[data-action=presets]");
   positionChoicePopup(".font-menu", "[data-action=font-menu]", ".font-menu__label");
   if (ui.sizeMenu) {
@@ -3152,6 +3336,12 @@ function positionChoicePopup(popupSelector, triggerSelector, labelSelector) {
 
 // Действия окна
 const ACTIONS = {
+  "precision-menu": () => { ui.precisionMenu = !ui.precisionMenu; render(); },
+  "precision-close": () => { ui.precisionMenu = false; render(); },
+  precision: () => {},
+  "counter-options": (el) => { ui.counterOptions = Number(el.dataset.index); render(); },
+  "counter-remove": (el) => { ui.counterOptions = null; setState((st) => { st.counters.items.splice(Number(el.dataset.index), 1); }); },
+  "counter-layout": (el) => setState((st) => { st.counters.layout = el.dataset.layout; }),
   "news-unread": () => setState((st) => { st.news.unread = !st.news.unread; }),
   "news-layout": (el) => setState((st) => { st.news.layout = +el.dataset.layout; }),
   reset: () => { ui.picker = null; resetState(); },
@@ -3409,7 +3599,7 @@ function commitPickerField(input) {
 //   padding/margin: h (слева+справа), v (сверху+снизу), top/right/bottom/left
 //   radius: all (все углы), tl/tr/br/bl;  border: all (все стороны), top/…;  shadow: x/y/blur/spread
 const FIELD_LIMITS = {
-  size: [40, 2000], height: [40, 2000], padding: [0, 100], margin: [0, 100],
+  size: [40, 2000], height: [40, 2000], padding: [0, 100], margin: [0, 100], headerPadding: [0, 100],
   radius: [0, 100], border: [0, 20], shadow: [-50, 100], icon: [8, 64],
 };
 const FIELD_ALIASES = {
@@ -3463,6 +3653,10 @@ settingsSlot.addEventListener("keydown", (e) => {
 
 // Ползунки окна «Тень»: виджет меняется во время перетаскивания, окно не перерисовываем
 settingsSlot.addEventListener("input", (e) => {
+  if (e.target.matches("[data-counter-index]")) {
+    state.counters.items[Number(e.target.dataset.counterIndex)].title = e.target.value;
+    renderWidget();
+  }
   const r = e.target.dataset.range;
   if (!r) return;
   const key = r.split(".")[1];
@@ -3473,6 +3667,11 @@ settingsSlot.addEventListener("input", (e) => {
   renderWidget();
 });
 
+settingsSlot.addEventListener("change", (e) => {
+  const key = e.target.dataset.counterSetting;
+  if (key) setState((st) => { st.counters[key] = e.target.value; });
+});
+
 // Esc закрывает верхний попап
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
@@ -3480,6 +3679,8 @@ document.addEventListener("keydown", (e) => {
   else if (ui.shadowPalette || ui.shadowEditor) ACTIONS["shadow-popup-cancel"]();
   else if (ui.lineMenu || ui.fontMenu || ui.fontEditor || ui.iconPicker || ui.sizeMenu) { ui.lineMenu = ui.fontMenu = ui.fontEditor = ui.iconPicker = ui.sizeMenu = null; render(); }
   else if (ui.presets) { ui.presets = false; render(); }
+  else if (ui.precisionMenu) { ui.precisionMenu = false; render(); }
+  else if (ui.counterOptions != null) { ui.counterOptions = null; render(); }
   else if (ui.heightMenu) { ui.heightMenu = false; render(); }
   else if (ui.menu) { ui.menu = null; render(); }
 });
@@ -3500,6 +3701,8 @@ document.addEventListener("click", (e) => {
 
 // Клик мимо меню высоты закрывает его
 document.addEventListener("click", (e) => {
+  if (ui.precisionMenu && !e.target.closest(".precision-menu, [data-action=precision-menu]")) { ui.precisionMenu = false; render(); }
+  if (ui.counterOptions != null && !e.target.closest(".counter-options, [data-action=counter-options]")) { ui.counterOptions = null; render(); }
   if (ui.heightMenu && !e.target.closest(".hmenu, [data-action=height-menu]")) { ui.heightMenu = false; render(); }
 }, true);
 
@@ -3585,17 +3788,28 @@ document.getElementById("env-reset").addEventListener("click", (e) => {
 });
 
 // Рамка демо: вспомогательная панель справа (без шапки); сцена масштабируется вместе с ней под окно
-const SCENARIO_TITLES = { demo: "Заголовок виджета", typical: "Компании", blocks: "Новости" };
+const SCENARIO_TITLES = { demo: "Заголовок виджета", typical: "Компании", blocks: "Новости", counters: "Набор счетчиков", spacing: "Новости" };
 // «Демо» и «Типовой» делят одно состояние, «Новости» — своё: настройки одной ветки не влияют на другую
-const groupOf = (id) => (id === "blocks" ? "blocks" : "base");
+const groupOf = (id) => (["blocks", "counters", "spacing"].includes(id) ? id : "base");
 const stateGroups = {};
 function freshState(group) {
   const st = structuredClone(DEFAULT_STATE);
-  if (group === "blocks") {
+  if (group === "blocks" || group === "spacing") {
     st.name = SCENARIO_TITLES.blocks;
     st.style = "noBg";                 // плашки контента со своим фоном — фон виджета выключен
     st.background.on = false;
     st.padding = { top: 12, right: 12, bottom: 12, left: 0, split: true };
+  }
+  if (group === "counters") {
+    st.name = SCENARIO_TITLES.counters;
+    st.style = "noTitle";
+    st.title.on = false;
+    st.marker.on = false;
+    st.shadow.on = false;
+    st.size.h.px = 82;
+  }
+  if (group === "spacing") {
+    st.headerPadding = { top: 0, right: 0, bottom: 0, left: 12, split: true };
   }
   return st;
 }
@@ -3623,10 +3837,18 @@ const frame = DemoFrame.mount({
   scenarios: [
            { id: "demo", title: "Демо-виджет" },
            { id: "typical", title: "Типовой виджет" },
-           { id: "blocks", title: "Виджет с блочным контентом" },
+           {
+             id: "blocks",
+             title: "Виджет с блочным контентом",
+             variants: [
+               { id: "news", title: "Новости", hidden: true },
+               { id: "counters", title: "Группа счетчиков", hidden: true },
+             ],
+           },
          ],
   value: { scenario: "typical" },
-  onChange: (v) => setScenario(v.scenario),
+  bottomScenarios: [{ id: "spacing", title: "Вопрос по отступам" }],
+  onChange: (v) => setScenario(v.scenario === "blocks" && v.variant === "counters" ? "counters" : v.scenario),
   links: [{ title: "Макет в Figma", href: "https://www.figma.com/proto/44fX18O5Huk4hmoaANMNIC/%D0%A1%D1%82%D0%B0%D0%BD%D0%B4%D0%B0%D1%80%D1%82%D0%BD%D1%8B%D0%B9-%D1%88%D0%B0%D0%B1%D0%BB%D0%BE%D0%BD-%D0%B2%D0%B8%D0%B4%D0%B6%D0%B5%D1%82%D0%B0?node-id=10316-68600&p=f&t=pxgYCszL6dNvs9Su-8&scaling=min-zoom&content-scaling=fixed&page-id=8330%3A248164&starting-point-node-id=10316%3A68600&hide-ui=1" }],
   team: [
     {
